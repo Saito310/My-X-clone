@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>X Clone</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div id="layout">
+
+    <!-- ▼ 左サイドバー ▼ -->
+    <aside id="sidebar">
+        <div class="nav-icon">🏠</div>
+        <div class="nav-icon">🔍</div>
+        <div class="nav-icon">➕</div>
+        <div class="nav-icon">👤</div>
+        <div class="nav-icon">⚙️</div>
+    </aside>
+
+    <!-- ▼ メインエリア ▼ -->
+    <main id="main">
+
+        <!-- 上部ナビ（ログイン前は右上にボタンだけ） -->
+        <header id="topbar">
+            <h1>ホーム</h1>
+            <button id="login-btn" onclick="logout()" class="hidden">ログアウト</button>
+        </header>
+
+        <!-- ▼ ログインフォーム（ログイン前のみ） ▼ -->
+        <section id="auth-section">
+            <h2>ログイン / 新規登録</h2>
+            <input id="username" placeholder="ユーザー名">
+            <input id="password" type="password" placeholder="パスワード">
+            <input id="display" placeholder="表示名 (新規登録のみ)">
+            <button onclick="login()">ログイン</button>
+            <button onclick="register()">新規登録</button>
+        </section>
+
+        <!-- ▼ ログイン後のメインUI ▼ -->
+        <section id="main-section" class="hidden">
+
+            <!-- 投稿フォーム -->
+            <div id="tweet-section" class="card">
+                <textarea id="tweet-text" maxlength="280" placeholder="いまどうしてる？"></textarea>
+                <div class="tweet-footer">
+                    <span id="count">0 / 280</span>
+                    <button onclick="postTweet()">投稿</button>
+                </div>
+            </div>
+
+            <!-- タイムライン -->
+            <div id="timeline"></div>
+        </section>
+
+    </main>
+
+</div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>

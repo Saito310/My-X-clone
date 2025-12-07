@@ -1,0 +1,112 @@
+/* 全体レイアウト */
+body {
+    background: #fafafa;
+    margin: 0;
+    font-family: sans-serif;
+    color: #111;
+}
+
+#layout {
+    display: flex;
+    width: 100%;
+}
+
+/* 左サイドバー */
+#sidebar {
+    width: 80px;
+    background: #fff;
+    border-right: 1px solid #ddd;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    padding-top: 20px;
+}
+
+.nav-icon {
+    font-size: 28px;
+    padding: 20px 0;
+    text-align: center;
+    cursor: pointer;
+}
+
+.nav-icon:hover {
+    background: #f0f0f0;
+}
+
+/* 中央メインエリア */
+#main {
+    margin-left: 80px;
+    width: calc(100% - 80px);
+    max-width: 700px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+/* 上ナビバー */
+#topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    background: #fff;
+    border-bottom: 1px solid #ddd;
+    position: sticky;
+    top: 0;
+}
+
+#topbar h1 {
+    margin: 0;
+    font-size: 20px;
+}
+
+#login-btn {
+    padding: 8px 15px;
+    background: #000;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+}
+
+/* カードUI（投稿・ツイート） */
+.card, .tweet {
+    background: #fff;
+    border-radius: 16px;
+    padding: 15px;
+    margin: 15px 0;
+    border: 1px solid #ddd;
+}
+
+/* 投稿フォーム */
+#tweet-text {
+    width: 100%;
+    border: none;
+    resize: none;
+    font-size: 16px;
+    outline: none;
+}
+
+.tweet-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+}
+
+.tweet-footer button {
+    background: #000;
+    color: #fff;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 8px;
+}
+
+/* タイムライン */
+.tweet .name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: bold;
+}
+
+.tweet .text {
+    margin:
