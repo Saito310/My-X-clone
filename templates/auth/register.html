@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>新規登録 / X</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-page">
+
+<div class="login-box">
+  <h1>X</h1>
+
+  <form method="post">
+    <input name="username" placeholder="ユーザー名" required>
+    <input type="password" name="password" placeholder="パスワード" required>
+    <button type="submit">アカウント作成</button>
+  </form>
+
+  <p>
+    <a href="/login">ログインはこちら</a>
+  </p>
+</div>
+
+</body>
+</html>

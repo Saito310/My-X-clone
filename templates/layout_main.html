@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>X</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+  <!-- 左ナビ -->
+  <aside class="nav">
+    <div class="logo">X</div>
+
+    <a href="/" class="nav-item active">🏠 ホーム</a>
+    <a href="/logout" class="nav-item">🚪 ログアウト</a>
+  </aside>
+
+  <!-- メイン -->
+  <main class="timeline">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- 右カラム -->
+  <aside class="right">
+    <div class="widget">
+      <strong>@{{ user }}</strong>
+    </div>
+  </aside>
+
+</div>
+
+</body>
+</html>

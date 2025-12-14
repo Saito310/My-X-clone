@@ -1,187 +1,117 @@
-from flask import Flask, request, jsonify, session, render_template
-from datetime import datetime
+from flask import Flask, render_template, request, redirect, session
+from functools import wraps
 import json
 import os
 
 app = Flask(__name__)
-app.secret_key = "secret_key_for_session"
+app.secret_key = "secret_key"
 
-# 保存ファイル
 USERS_FILE = "users.json"
 TWEETS_FILE = "tweets.json"
 
 
-# --------- JSON 読み書き ----------
-def load(filename):
-    if not os.path.exists(filename):
-        return [] if filename == TWEETS_FILE else {}
-    with open(filename, "r", encoding="utf-8") as f:
-        return json.load(f)
+# ===== 初期ファイル保証 =====
+def ensure_file(path):
+    if not os.path.exists(path):
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump([], f, ensure_ascii=False)
+
+ensure_file(USERS_FILE)
+ensure_file(TWEETS_FILE)
 
 
-def save(filename, data):
-    with open(filename, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+# ===== ログイン必須デコレータ =====
+def login_required(f):
+    @wraps(f)
+    def wrapper(*args, **kwargs):
+        if "user" not in session:
+            return redirect("/login")
+        return f(*args, **kwargs)
+    return wrapper
 
 
-# --------- メイン画面 ----------
-@app.route("/")
-def index():
-    return render_template("index.html")
-
-
-# --------- セッション確認 ----------
-@app.route("/api/check_session")
-def check_session():
-    return jsonify({"logged_in": "user" in session})
-
-
-# --------- 新規登録 ----------
-@app.route("/api/register", methods=["POST"])
+# ===== 新規登録 =====
+@app.route("/register", methods=["GET", "POST"])
 def register():
-    data = request.json
-    username = data.get("username")
-    password = data.get("password")
-    display = data.get("display_name")
+    if request.method == "POST":
+        username = request.form["username"]
+        password = request.form["password"]
 
-    users = load(USERS_FILE)
+        with open(USERS_FILE, "r", encoding="utf-8") as f:
+            users = json.load(f)
 
-    if username in users:
-        return jsonify({"error": "既に存在するユーザー名です"}), 400
+        for u in users:
+            if u["username"] == username:
+                return "このユーザー名は既に使われています"
 
-    users[username] = {
-        "password": password,
-        "display": display
-    }
+        users.append({
+            "username": username,
+            "password": password
+        })
 
-    save(USERS_FILE, users)
-    return jsonify({"success": True})
+        with open(USERS_FILE, "w", encoding="utf-8") as f:
+            json.dump(users, f, ensure_ascii=False)
+
+        session["user"] = username
+        return redirect("/")
+
+    return render_template("auth/register.html")
 
 
-# --------- ログイン ----------
-@app.route("/api/login", methods=["POST"])
+# ===== ログイン =====
+@app.route("/login", methods=["GET", "POST"])
 def login():
-    data = request.json
-    username = data.get("username")
-    password = data.get("password")
+    if request.method == "POST":
+        username = request.form["username"]
+        password = request.form["password"]
 
-    users = load(USERS_FILE)
+        with open(USERS_FILE, "r", encoding="utf-8") as f:
+            users = json.load(f)
 
-    if username not in users or users[username]["password"] != password:
-        return jsonify({"error": "ユーザー名またはパスワードが間違っています"}), 403
+        for u in users:
+            if u["username"] == username and u["password"] == password:
+                session["user"] = username
+                return redirect("/")
 
-    session["user"] = username
-    return jsonify({"success": True})
+        return "ログイン失敗"
+
+    return render_template("auth/login.html")
 
 
-# --------- ログアウト ----------
-@app.route("/api/logout", methods=["POST"])
+# ===== ログアウト =====
+@app.route("/logout")
 def logout():
-    session.pop("user", None)
-    return jsonify({"success": True})
+    session.clear()
+    return redirect("/login")
 
 
-# --------- ツイート投稿 ----------
-@app.route("/api/tweet", methods=["POST"])
-def tweet():
-    if "user" not in session:
-        return jsonify({"error": "ログインが必要です"}), 403
+# ===== メイン画面（X本体） =====
+@app.route("/", methods=["GET", "POST"])
+@login_required
+def home():
+    if request.method == "POST":
+        content = request.form["content"]
 
-    text = request.json.get("text", "")
+        with open(TWEETS_FILE, "r", encoding="utf-8") as f:
+            tweets = json.load(f)
 
-    users = load(USERS_FILE)
-    tweets = load(TWEETS_FILE)
+        tweets.insert(0, {
+            "user": session["user"],
+            "content": content
+        })
 
-    new_tweet = {
-        "id": len(tweets) + 1,
-        "user": session["user"],
-        "display": users[session["user"]]["display"],
-        "text": text,
-        "time": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "likes": [],
-        "retweets": [],
-        "replies": []
-    }
+        with open(TWEETS_FILE, "w", encoding="utf-8") as f:
+            json.dump(tweets, f, ensure_ascii=False)
 
-    tweets.append(new_tweet)
-    save(TWEETS_FILE, tweets)
+    with open(TWEETS_FILE, "r", encoding="utf-8") as f:
+        tweets = json.load(f)
 
-    return jsonify({"success": True})
-
-
-# --------- タイムライン取得 ----------
-@app.route("/api/tweets")
-def get_tweets():
-    return jsonify(load(TWEETS_FILE)[::-1])
+    return render_template(
+        "index.html",
+        tweets=tweets,
+        user=session["user"]
+    )
 
 
-# --------- いいね ----------
-@app.route("/api/like/<int:tweet_id>", methods=["POST"])
-def like(tweet_id):
-    if "user" not in session:
-        return jsonify({"error": "ログインが必要です"}), 403
-
-    tweets = load(TWEETS_FILE)
-    user = session["user"]
-
-    for t in tweets:
-        if t["id"] == tweet_id:
-            if user in t["likes"]:
-                t["likes"].remove(user)
-            else:
-                t["likes"].append(user)
-            break
-
-    save(TWEETS_FILE, tweets)
-    return jsonify({"success": True})
-
-
-# --------- リツイート ----------
-@app.route("/api/retweet/<int:tweet_id>", methods=["POST"])
-def retweet(tweet_id):
-    if "user" not in session:
-        return jsonify({"error": "ログインが必要です"}), 403
-
-    tweets = load(TWEETS_FILE)
-    user = session["user"]
-
-    for t in tweets:
-        if t["id"] == tweet_id:
-            if user in t["retweets"]:
-                t["retweets"].remove(user)
-            else:
-                t["retweets"].append(user)
-            break
-
-    save(TWEETS_FILE, tweets)
-    return jsonify({"success": True})
-
-
-# --------- リプライ ----------
-@app.route("/api/reply/<int:tweet_id>", methods=["POST"])
-def reply(tweet_id):
-    if "user" not in session:
-        return jsonify({"error": "ログインが必要です"}), 403
-
-    tweets = load(TWEETS_FILE)
-    users = load(USERS_FILE)
-
-    text = request.json.get("text", "")
-
-    for t in tweets:
-        if t["id"] == tweet_id:
-            t["replies"].append({
-                "user": session["user"],
-                "display": users[session["user"]]["display"],
-                "text": text,
-                "time": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            })
-            break
-
-    save(TWEETS_FILE, tweets)
-    return jsonify({"success": True})
-
-
-# --------- 起動 ----------
 if __name__ == "__main__":
     app.run(debug=True)

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>X</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont;
+      background: #fff;
+    }
+
+    .login-wrapper {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* 左：巨大X */
+    .login-left {
+      flex: 1;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .x-logo {
+      font-size: 220px;
+      font-weight: 900;
+      color: #fff;
+      font-family: Arial Black, Impact, sans-serif;
+    }
+
+    /* 右 */
+    .login-right {
+      flex: 1;
+      padding: 60px;
+      display: flex;
+      align-items: center;
+    }
+
+    .login-box {
+      max-width: 380px;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 48px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 28px;
+      margin-bottom: 30px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      margin-bottom: 15px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #000;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .switch {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 14px;
+      color: #1d9bf0;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-wrapper">
+
+  <!-- 左 -->
+  <div class="login-left">
+    <div class="x-logo">X</div>
+  </div>
+
+  <!-- 右 -->
+  <div class="login-right">
+    <div class="login-box">
+
+      <h1>すべての話題が、ここに。</h1>
+      <h2 id="form-title">今すぐ参加しましょう。</h2>
+
+      <!-- 🔐 ログイン -->
+      <form method="post" action="/login" id="login-form">
+        <input name="username" placeholder="ユーザー名" required>
+        <input name="password" type="password" placeholder="パスワード" required>
+        <button type="submit">ログイン</button>
+      </form>
+
+      <!-- 🆕 新規登録 -->
+      <form method="post" action="/register" id="register-form" class="hidden">
+        <input name="username" placeholder="ユーザー名" required>
+        <input name="password" type="password" placeholder="パスワード" required>
+        <button type="submit">アカウントを作成</button>
+      </form>
+
+      <div class="switch" id="switch-btn">
+        アカウントを作成
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const loginForm = document.getElementById("login-form");
+  const registerForm = document.getElementById("register-form");
+  const switchBtn = document.getElementById("switch-btn");
+  const title = document.getElementById("form-title");
+
+  let isRegister = false;
+
+  switchBtn.onclick = () => {
+    isRegister = !isRegister;
+
+    loginForm.classList.toggle("hidden");
+    registerForm.classList.toggle("hidden");
+
+    title.textContent = isRegister
+      ? "アカウントを作成"
+      : "今すぐ参加しましょう。";
+
+    switchBtn.textContent = isRegister
+      ? "ログインはこちら"
+      : "アカウントを作成";
+  };
+</script>
+
+</body>
+</html>
